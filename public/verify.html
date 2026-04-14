@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediChain — Verify Medicine</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --gold: #c9a84c;
+        --gold-light: #e8c96d;
+        --gold-dim: #7a6330;
+        --dark: #0a0c0f;
+        --dark2: #111418;
+        --dark3: #181d24;
+        --panel: #0f1318;
+        --border: rgba(201, 168, 76, 0.25);
+        --text: #d4cfc5;
+        --text-dim: #6e6a62;
+        --green: #2ecc71;
+        --green-dim: rgba(46, 204, 113, 0.1);
+        --red: #e74c3c;
+        --red-dim: rgba(231, 76, 60, 0.1);
+        --orange: #f39c12;
+        --orange-dim: rgba(243, 156, 18, 0.1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--dark);
+        color: var(--text);
+        font-family: "Exo 2", sans-serif;
+        min-height: 100vh;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: linear-gradient(
+            rgba(201, 168, 76, 0.03) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            90deg,
+            rgba(201, 168, 76, 0.03) 1px,
+            transparent 1px
+          );
+        background-size: 50px 50px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      nav {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 50px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(10, 12, 15, 0.95);
+        backdrop-filter: blur(10px);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Rajdhani", sans-serif;
+        font-weight: 700;
+        font-size: 1.4rem;
+        color: var(--gold);
+        letter-spacing: 2px;
+        text-decoration: none;
+      }
+
+      .nav-back {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--text-dim);
+        letter-spacing: 2px;
+        text-decoration: none;
+        transition: color 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .nav-back:hover {
+        color: var(--gold);
+      }
+
+      /* MAIN LAYOUT */
+      .main {
+        position: relative;
+        z-index: 1;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 60px 30px;
+      }
+
+      .page-header {
+        text-align: center;
+        margin-bottom: 50px;
+      }
+
+      .page-tag {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 4px;
+        color: var(--gold-dim);
+        text-transform: uppercase;
+        margin-bottom: 16px;
+      }
+
+      .page-title {
+        font-family: "Rajdhani", sans-serif;
+        font-weight: 700;
+        font-size: 3rem;
+        color: #fff;
+        letter-spacing: 1px;
+        line-height: 1;
+        margin-bottom: 12px;
+      }
+
+      .page-title span {
+        color: var(--gold);
+      }
+
+      .page-subtitle {
+        font-size: 0.9rem;
+        color: var(--text-dim);
+      }
+
+      /* SEARCH BOX */
+      .search-panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        padding: 36px 40px;
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .search-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--gold),
+          transparent
+        );
+      }
+
+      .search-label {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 3px;
+        color: var(--gold-dim);
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+
+      .search-row {
+        display: flex;
+        gap: 12px;
+      }
+
+      .batch-input {
+        flex: 1;
+        background: var(--dark);
+        border: 1px solid var(--border);
+        color: var(--gold-light);
+        font-family: "Share Tech Mono", monospace;
+        font-size: 1.1rem;
+        letter-spacing: 2px;
+        padding: 14px 20px;
+        text-transform: uppercase;
+        outline: none;
+        transition: border-color 0.3s;
+      }
+
+      .batch-input::placeholder {
+        color: var(--text-dim);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+      }
+
+      .batch-input:focus {
+        border-color: var(--gold);
+      }
+
+      .verify-btn {
+        padding: 14px 36px;
+        background: var(--gold);
+        border: none;
+        color: var(--dark);
+        font-family: "Rajdhani", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s;
+        white-space: nowrap;
+      }
+
+      .verify-btn:hover {
+        background: var(--gold-light);
+      }
+
+      .verify-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .hint {
+        margin-top: 12px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.68rem;
+        color: var(--text-dim);
+        letter-spacing: 1px;
+      }
+
+      /* RESULT CARD */
+      .result-card {
+        display: none;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        animation: slideIn 0.4s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .result-card.genuine {
+        border-color: var(--green);
+      }
+
+      .result-card.fake {
+        border-color: var(--red);
+      }
+
+      .result-card.failed {
+        border-color: var(--orange);
+      }
+
+      .result-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 24px 30px;
+      }
+
+      .result-header.genuine {
+        background: var(--green-dim);
+        border-bottom: 1px solid rgba(46, 204, 113, 0.2);
+      }
+
+      .result-header.fake {
+        background: var(--red-dim);
+        border-bottom: 1px solid rgba(231, 76, 60, 0.2);
+      }
+
+      .result-header.failed {
+        background: var(--orange-dim);
+        border-bottom: 1px solid rgba(243, 156, 18, 0.2);
+      }
+
+      .result-icon {
+        font-size: 2rem;
+        width: 56px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .result-icon.genuine {
+        background: rgba(46, 204, 113, 0.15);
+        border: 1px solid rgba(46, 204, 113, 0.4);
+      }
+
+      .result-icon.fake {
+        background: rgba(231, 76, 60, 0.15);
+        border: 1px solid rgba(231, 76, 60, 0.4);
+      }
+
+      .result-icon.failed {
+        background: rgba(243, 156, 18, 0.15);
+        border: 1px solid rgba(243, 156, 18, 0.4);
+      }
+
+      .result-verdict {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      .result-verdict.genuine {
+        color: var(--green);
+      }
+      .result-verdict.fake {
+        color: var(--red);
+      }
+      .result-verdict.failed {
+        color: var(--orange);
+      }
+
+      .result-sub {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--text-dim);
+        letter-spacing: 2px;
+        margin-top: 4px;
+      }
+
+      .result-body {
+        padding: 30px;
+      }
+
+      .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      .result-field {
+        padding: 16px 20px;
+        background: var(--dark);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .field-label {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.62rem;
+        letter-spacing: 3px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+
+      .field-value {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: 0.5px;
+      }
+
+      .phase-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 2px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 1px;
+      }
+
+      .phase-badge.manufactured {
+        background: rgba(52, 152, 219, 0.15);
+        border: 1px solid rgba(52, 152, 219, 0.4);
+        color: #3498db;
+      }
+
+      .phase-badge.qualitycheck {
+        background: rgba(243, 156, 18, 0.15);
+        border: 1px solid rgba(243, 156, 18, 0.4);
+        color: var(--orange);
+      }
+
+      .phase-badge.distributed {
+        background: rgba(46, 204, 113, 0.15);
+        border: 1px solid rgba(46, 204, 113, 0.4);
+        color: var(--green);
+      }
+
+      .phase-badge.failed {
+        background: rgba(231, 76, 60, 0.15);
+        border: 1px solid rgba(231, 76, 60, 0.4);
+        color: var(--red);
+      }
+
+      /* LOADING */
+      .loading {
+        display: none;
+        text-align: center;
+        padding: 40px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.8rem;
+        letter-spacing: 3px;
+        color: var(--gold);
+      }
+
+      .loading-bar {
+        width: 200px;
+        height: 2px;
+        background: var(--border);
+        margin: 16px auto 0;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .loading-bar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -50%;
+        width: 50%;
+        height: 100%;
+        background: var(--gold);
+        animation: scan 1s ease infinite;
+      }
+
+      @keyframes scan {
+        to {
+          left: 100%;
+        }
+      }
+
+      /* ERROR */
+      .error-msg {
+        display: none;
+        background: var(--red-dim);
+        border: 1px solid rgba(231, 76, 60, 0.3);
+        padding: 16px 20px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.78rem;
+        letter-spacing: 1px;
+        color: var(--red);
+        margin-bottom: 20px;
+      }
+
+      /* DEMO SAMPLES */
+      .demo-section {
+        margin-top: 30px;
+        padding: 20px 30px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+      }
+
+      .demo-label {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 3px;
+        color: var(--text-dim);
+        margin-bottom: 14px;
+        text-transform: uppercase;
+      }
+
+      .demo-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .demo-pill {
+        padding: 6px 14px;
+        border: 1px solid var(--border);
+        background: var(--dark);
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--gold-dim);
+        cursor: pointer;
+        letter-spacing: 1px;
+        transition: all 0.2s;
+      }
+
+      .demo-pill:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      @media (max-width: 600px) {
+        nav {
+          padding: 16px 20px;
+        }
+        .main {
+          padding: 40px 16px;
+        }
+        .search-panel {
+          padding: 24px 20px;
+        }
+        .search-row {
+          flex-direction: column;
+        }
+        .result-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="home.html" class="logo">⚕ MediChain</a>
+      <a href="home.html" class="nav-back">← HOME</a>
+    </nav>
+
+    <div class="main">
+      <div class="page-header">
+        <div class="page-tag">Public Verification Portal</div>
+        <h1 class="page-title">Verify <span>Authenticity</span></h1>
+        <p class="page-subtitle">
+          Enter the Batch ID printed on the medicine box. No login required.
+        </p>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div class="search-panel">
+        <div class="search-label">Enter Batch ID</div>
+        <div class="search-row">
+          <input
+            type="text"
+            class="batch-input"
+            id="batchInput"
+            placeholder="e.g. PCM-001 or PCM-2024-001"
+            autocomplete="off"
+          />
+          <button class="verify-btn" id="verifyBtn" onclick="verifyMedicine()">
+            🔍 Verify
+          </button>
+        </div>
+        <div class="hint">
+          ⚡ READ-ONLY · No MetaMask required · Blockchain query
+        </div>
+      </div>
+
+      <div class="loading" id="loading">
+        QUERYING BLOCKCHAIN...
+        <div class="loading-bar"></div>
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <div class="result-header" id="resultHeader">
+          <div class="result-icon" id="resultIcon"></div>
+          <div>
+            <div class="result-verdict" id="resultVerdict"></div>
+            <div class="result-sub" id="resultSub"></div>
+          </div>
+        </div>
+        <div class="result-body">
+          <div class="result-grid" id="resultGrid"></div>
+        </div>
+      </div>
+
+      <div class="demo-section">
+        <div class="demo-label">Try a sample batch ID (after deployment)</div>
+        <div class="demo-pills">
+          <div class="demo-pill" onclick="fillBatch('PCM-001')">PCM-001</div>
+          <div class="demo-pill" onclick="fillBatch('PCM-2024-001')">
+            PCM-2024-001
+          </div>
+          <div class="demo-pill" onclick="fillBatch('AMOX-500-B02')">
+            AMOX-500-B02
+          </div>
+          <div class="demo-pill" onclick="fillBatch('XYZ-FAKE-999')">
+            XYZ-FAKE-999 (test)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.9.0/dist/web3.min.js"></script>
+    <script src="app-verify.js"></script>
+  </body>
+</html>

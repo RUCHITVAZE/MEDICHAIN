@@ -1,0 +1,12 @@
+{
+  "name": "medichain-app",
+  "version": "1.0.0",
+  "description": "Medicine Authenticity Tracker on Blockchain",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

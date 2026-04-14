@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediChain — Manufacturer Panel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --gold: #c9a84c;
+        --gold-light: #e8c96d;
+        --gold-dim: #7a6330;
+        --dark: #0a0c0f;
+        --dark2: #111418;
+        --dark3: #181d24;
+        --panel: #0f1318;
+        --border: rgba(201, 168, 76, 0.25);
+        --text: #d4cfc5;
+        --text-dim: #6e6a62;
+        --green: #2ecc71;
+        --red: #e74c3c;
+        --orange: #f39c12;
+        --blue: #3498db;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--dark);
+        color: var(--text);
+        font-family: "Exo 2", sans-serif;
+        min-height: 100vh;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: linear-gradient(
+            rgba(201, 168, 76, 0.03) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            90deg,
+            rgba(201, 168, 76, 0.03) 1px,
+            transparent 1px
+          );
+        background-size: 50px 50px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* PASSCODE SCREEN */
+      #passcodeScreen {
+        position: fixed;
+        inset: 0;
+        background: var(--dark);
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+      }
+
+      .passcode-logo {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--gold);
+        letter-spacing: 3px;
+        margin-bottom: 10px;
+      }
+
+      .passcode-label {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 4px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+      }
+
+      .passcode-input {
+        background: var(--panel);
+        border: 1px solid var(--gold);
+        color: var(--gold-light);
+        font-family: "Share Tech Mono", monospace;
+        font-size: 1.4rem;
+        letter-spacing: 8px;
+        padding: 16px 30px;
+        text-align: center;
+        outline: none;
+        width: 260px;
+      }
+
+      .passcode-btn {
+        padding: 14px 50px;
+        background: var(--gold);
+        border: none;
+        color: var(--dark);
+        font-family: "Rajdhani", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .passcode-btn:hover {
+        background: var(--gold-light);
+      }
+
+      .passcode-error {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--red);
+        letter-spacing: 2px;
+        display: none;
+      }
+
+      /* NAV */
+      nav {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 50px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(10, 12, 15, 0.95);
+        backdrop-filter: blur(10px);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Rajdhani", sans-serif;
+        font-weight: 700;
+        font-size: 1.4rem;
+        color: var(--gold);
+        letter-spacing: 2px;
+        text-decoration: none;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .wallet-info {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.68rem;
+        color: var(--text-dim);
+        letter-spacing: 1px;
+      }
+
+      .wallet-addr {
+        color: var(--gold-dim);
+      }
+
+      .nav-back {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--text-dim);
+        letter-spacing: 2px;
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+
+      .nav-back:hover {
+        color: var(--gold);
+      }
+
+      /* ROLE BADGE */
+      .role-banner {
+        position: relative;
+        z-index: 1;
+        background: var(--dark2);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 50px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+        color: var(--text-dim);
+      }
+
+      .role-badge {
+        padding: 4px 12px;
+        border: 1px solid var(--gold);
+        color: var(--gold);
+        font-size: 0.65rem;
+        letter-spacing: 2px;
+      }
+
+      .role-badge.admin {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+
+      /* MAIN */
+      .main {
+        position: relative;
+        z-index: 1;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 50px 30px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      .section-full {
+        grid-column: 1 / -1;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--gold),
+          transparent
+        );
+      }
+
+      .panel-header {
+        padding: 20px 26px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .panel-icon {
+        font-size: 1.2rem;
+      }
+
+      .panel-title {
+        font-family: "Rajdhani", sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        color: #fff;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      .panel-desc {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.62rem;
+        color: var(--text-dim);
+        letter-spacing: 1px;
+        margin-top: 2px;
+      }
+
+      .panel-body {
+        padding: 26px;
+      }
+
+      /* FORM ELEMENTS */
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      .form-label {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 3px;
+        color: var(--gold-dim);
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        display: block;
+      }
+
+      .form-input {
+        width: 100%;
+        background: var(--dark);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: "Exo 2", sans-serif;
+        font-size: 0.9rem;
+        padding: 11px 14px;
+        outline: none;
+        transition: border-color 0.3s;
+      }
+
+      .form-input:focus {
+        border-color: var(--gold);
+      }
+
+      .form-input::placeholder {
+        color: var(--text-dim);
+        font-size: 0.82rem;
+      }
+
+      /* BUTTONS */
+      .btn {
+        width: 100%;
+        padding: 13px;
+        border: none;
+        font-family: "Rajdhani", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 6px;
+      }
+
+      .btn-gold {
+        background: var(--gold);
+        color: var(--dark);
+      }
+
+      .btn-gold:hover {
+        background: var(--gold-light);
+      }
+
+      .btn-outline {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--text-dim);
+      }
+
+      .btn-outline:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      .btn-red {
+        background: transparent;
+        border: 1px solid rgba(231, 76, 60, 0.4);
+        color: var(--red);
+      }
+
+      .btn-red:hover {
+        background: rgba(231, 76, 60, 0.1);
+      }
+
+      .btn-blue {
+        background: transparent;
+        border: 1px solid rgba(52, 152, 219, 0.4);
+        color: var(--blue);
+      }
+
+      .btn-blue:hover {
+        background: rgba(52, 152, 219, 0.1);
+      }
+
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* PHASE BUTTONS */
+      .phase-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      /* TOAST */
+      .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        padding: 14px 22px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.78rem;
+        letter-spacing: 1px;
+        z-index: 9999;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.3s;
+        max-width: 350px;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .toast.success {
+        border-color: var(--green);
+        color: var(--green);
+      }
+
+      .toast.error {
+        border-color: var(--red);
+        color: var(--red);
+      }
+
+      .toast.info {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      /* LOG */
+      .log-container {
+        max-height: 260px;
+        overflow-y: auto;
+        background: var(--dark);
+        border: 1px solid var(--border);
+        padding: 14px;
+      }
+
+      .log-container::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      .log-container::-webkit-scrollbar-track {
+        background: var(--dark2);
+      }
+
+      .log-container::-webkit-scrollbar-thumb {
+        background: var(--gold-dim);
+      }
+
+      .log-entry {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.5px;
+        padding: 6px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        display: flex;
+        gap: 12px;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateX(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .log-time {
+        color: var(--text-dim);
+        white-space: nowrap;
+      }
+
+      .log-msg {
+        color: var(--text);
+        flex: 1;
+      }
+
+      .log-msg.success {
+        color: var(--green);
+      }
+
+      .log-msg.error {
+        color: var(--red);
+      }
+
+      .log-msg.info {
+        color: var(--gold-dim);
+      }
+
+      .empty-log {
+        text-align: center;
+        color: var(--text-dim);
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.68rem;
+        letter-spacing: 2px;
+        padding: 20px;
+      }
+
+      /* STATUS BLOCK */
+      .status-check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        background: var(--dark);
+        border: 1px solid var(--border);
+        margin-bottom: 16px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 1px;
+        color: var(--text-dim);
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--red);
+        flex-shrink: 0;
+      }
+
+      .status-dot.connected {
+        background: var(--green);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      @media (max-width: 768px) {
+        nav {
+          padding: 16px 20px;
+        }
+        .role-banner {
+          padding: 12px 20px;
+        }
+        .main {
+          grid-template-columns: 1fr;
+          padding: 30px 16px;
+        }
+        .section-full {
+          grid-column: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- PASSCODE SCREEN -->
+    <div id="passcodeScreen">
+      <div class="passcode-logo">⚕ MEDICHAIN</div>
+      <div class="passcode-label">Manufacturer Access — Enter Passcode</div>
+      <input
+        type="password"
+        class="passcode-input"
+        id="passcodeInput"
+        placeholder="••••••••"
+        maxlength="12"
+      />
+      <div class="passcode-error" id="passcodeError">⚠ INCORRECT PASSCODE</div>
+      <button class="passcode-btn" onclick="checkPasscode()">ENTER PANEL</button>
+      <div
+        style="font-family: 'Share Tech Mono', monospace; font-size: 0.62rem; color: var(--text-dim); letter-spacing: 2px; margin-top: 10px;"
+      >
+        DEMO PASSCODE: medi2024
+      </div>
+    </div>
+
+    <!-- MAIN PAGE -->
+    <nav>
+      <a href="home.html" class="logo">⚕ MediChain</a>
+      <div class="nav-right">
+        <div class="wallet-info">
+          WALLET: <span class="wallet-addr" id="walletAddr">NOT CONNECTED</span>
+        </div>
+        <a href="home.html" class="nav-back">← HOME</a>
+      </div>
+    </nav>
+
+    <div class="role-banner">
+      <div class="role-badge" id="roleBadge">ROLE: UNKNOWN</div>
+      <span id="roleDesc">Connect MetaMask to detect your role</span>
+    </div>
+
+    <div class="main">
+      <!-- CONNECTION STATUS -->
+      <div class="section-full">
+        <div class="status-check">
+          <div class="status-dot" id="statusDot"></div>
+          <span id="statusText">Waiting for MetaMask connection...</span>
+        </div>
+        <button
+          class="btn btn-outline"
+          onclick="connectWallet()"
+          style="width: auto; padding: 10px 30px;"
+        >
+          🦊 CONNECT METAMASK
+        </button>
+      </div>
+
+      <!-- REGISTER MEDICINE (Manufacturer) -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon">💊</div>
+          <div>
+            <div class="panel-title">Register Medicine</div>
+            <div class="panel-desc">Manufacturer only · Signs transaction</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">Medicine Name</label>
+            <input
+              type="text"
+              class="form-input"
+              id="medName"
+              placeholder="e.g. Paracetamol 500mg"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Batch ID (Unique)</label>
+            <input
+              type="text"
+              class="form-input"
+              id="batchId"
+              placeholder="e.g. PCM-2024-001"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Manufacturer Name</label>
+            <input
+              type="text"
+              class="form-input"
+              id="mfrName"
+              placeholder="e.g. Sun Pharma"
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expiry Date</label>
+            <input
+              type="text"
+              class="form-input"
+              id="expDate"
+              placeholder="e.g. 12/2026"
+            />
+          </div>
+          <button class="btn btn-gold" onclick="registerMedicine()">
+            + REGISTER MEDICINE
+          </button>
+        </div>
+      </div>
+
+      <!-- PHASE MANAGEMENT (Manufacturer) -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon">🔄</div>
+          <div>
+            <div class="panel-title">Advance / Fail Phase</div>
+            <div class="panel-desc">Manufacturer only · Signs transaction</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">Batch ID</label>
+            <input
+              type="text"
+              class="form-input"
+              id="phaseBatchId"
+              placeholder="e.g. PCM-2024-001"
+            />
+          </div>
+
+          <div style="margin-top: 10px;">
+            <label class="form-label">Phase Actions</label>
+            <div class="phase-row">
+              <button class="btn btn-blue" onclick="advancePhase()">
+                🧪 → QC
+              </button>
+              <button class="btn btn-outline" onclick="advancePhase()">
+                🚚 → DIST
+              </button>
+              <button class="btn btn-red" onclick="markFailed()">
+                ✗ FAIL
+              </button>
+            </div>
+            <div
+              style="font-family: 'Share Tech Mono', monospace; font-size: 0.62rem; color: var(--text-dim); letter-spacing: 1px; margin-top: 10px;"
+            >
+              Clicking advances to NEXT phase. Fail marks batch as rejected.
+            </div>
+          </div>
+
+          <!-- VERIFY QUICK LOOK -->
+          <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border);">
+            <label class="form-label">Quick Verify Batch</label>
+            <input
+              type="text"
+              class="form-input"
+              id="quickVerifyId"
+              placeholder="Batch ID to check"
+              style="margin-bottom: 8px;"
+            />
+            <button class="btn btn-outline" onclick="quickVerify()">
+              🔍 CHECK STATUS
+            </button>
+            <div
+              id="quickResult"
+              style="margin-top: 10px; display: none; font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; letter-spacing: 1px; padding: 10px; background: var(--dark); border: 1px solid var(--border);"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD MANUFACTURER (Admin Only) -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon">👑</div>
+          <div>
+            <div class="panel-title">Add Manufacturer</div>
+            <div class="panel-desc">Admin only · Wallet 0 (Account[0])</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="form-label">Manufacturer Wallet Address</label>
+            <input
+              type="text"
+              class="form-input"
+              id="mfrAddress"
+              placeholder="0x..."
+            />
+          </div>
+          <button class="btn btn-gold" onclick="addManufacturer()">
+            + ADD MANUFACTURER
+          </button>
+          <div
+            style="font-family: 'Share Tech Mono', monospace; font-size: 0.62rem; color: var(--text-dim); letter-spacing: 1px; margin-top: 10px;"
+          >
+            Paste Account[1] address from Ganache to authorize it.
+          </div>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-icon">📋</div>
+          <div>
+            <div class="panel-title">Activity Log</div>
+            <div class="panel-desc">Transaction history this session</div>
+          </div>
+        </div>
+        <div class="panel-body" style="padding: 16px;">
+          <div class="log-container" id="logContainer">
+            <div class="empty-log">NO ACTIVITY YET</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.9.0/dist/web3.min.js"></script>
+    <script>
+      const PASSCODE = "medi2024";
+      let web3, contract, userAccount;
+      const PHASES = ["Manufactured", "Quality Check", "Distributed", "Failed"];
+
+      // ── PASSCODE ──────────────────────────────────────────────
+      function checkPasscode() {
+        const val = document.getElementById("passcodeInput").value;
+        if (val === PASSCODE) {
+          document.getElementById("passcodeScreen").style.display = "none";
+          connectWallet();
+        } else {
+          document.getElementById("passcodeError").style.display = "block";
+          document.getElementById("passcodeInput").style.borderColor = "var(--red)";
+        }
+      }
+
+      document.getElementById("passcodeInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkPasscode();
+      });
+
+      // ── WEB3 / METAMASK ───────────────────────────────────────
+      async function connectWallet() {
+        if (!window.ethereum) {
+          showToast("MetaMask not found! Please install MetaMask extension.", "error");
+          return;
+        }
+
+        try {
+          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          userAccount = accounts[0];
+          web3 = new Web3(window.ethereum);
+
+          const res = await fetch("/contract");
+          if (!res.ok) throw new Error("Contract not deployed.");
+          const { abi, address } = await res.json();
+          contract = new web3.eth.Contract(abi, address);
+
+          // Update UI
+          document.getElementById("walletAddr").textContent =
+            userAccount.slice(0, 6) + "..." + userAccount.slice(-4);
+          document.getElementById("statusDot").classList.add("connected");
+          document.getElementById("statusText").textContent =
+            "Connected: " + userAccount;
+
+          // Detect role
+          const admin = await contract.methods.admin().call();
+          const isMfr = await contract.methods.isManufacturer(userAccount).call();
+
+          if (userAccount.toLowerCase() === admin.toLowerCase()) {
+            document.getElementById("roleBadge").textContent = "ROLE: ADMIN";
+            document.getElementById("roleBadge").classList.add("admin");
+            document.getElementById("roleDesc").textContent = "You can add manufacturers and register medicines";
+          } else if (isMfr) {
+            document.getElementById("roleBadge").textContent = "ROLE: MANUFACTURER";
+            document.getElementById("roleDesc").textContent = "You can register medicines and advance phases";
+          } else {
+            document.getElementById("roleBadge").textContent = "ROLE: UNAUTHORIZED";
+            document.getElementById("roleDesc").textContent = "This wallet is not authorized. Ask admin to add you.";
+          }
+
+          addLog("Wallet connected: " + userAccount, "info");
+          showToast("MetaMask connected!", "success");
+
+        } catch (err) {
+          showToast("Connection failed: " + err.message, "error");
+          addLog("Connection error: " + err.message, "error");
+        }
+      }
+
+      // ── ADD MANUFACTURER ──────────────────────────────────────
+      async function addManufacturer() {
+        if (!contract) return showToast("Connect MetaMask first!", "error");
+        const addr = document.getElementById("mfrAddress").value.trim();
+        if (!web3.utils.isAddress(addr)) return showToast("Invalid Ethereum address", "error");
+
+        try {
+          showToast("Sending transaction...", "info");
+          await contract.methods.addManufacturer(addr).send({ from: userAccount });
+          showToast("Manufacturer added: " + addr.slice(0, 10) + "...", "success");
+          addLog("Manufacturer added: " + addr, "success");
+          document.getElementById("mfrAddress").value = "";
+        } catch (err) {
+          showToast("Error: " + err.message, "error");
+          addLog("Add manufacturer failed: " + err.message, "error");
+        }
+      }
+
+      // ── REGISTER MEDICINE ─────────────────────────────────────
+      async function registerMedicine() {
+        if (!contract) return showToast("Connect MetaMask first!", "error");
+
+        const name = document.getElementById("medName").value.trim();
+        const batchId = document.getElementById("batchId").value.trim();
+        const mfr = document.getElementById("mfrName").value.trim();
+        const exp = document.getElementById("expDate").value.trim();
+
+        if (!name || !batchId || !mfr || !exp) {
+          return showToast("All fields are required!", "error");
+        }
+
+        try {
+          showToast("Registering on blockchain...", "info");
+          await contract.methods.registerMedicine(name, batchId, mfr, exp).send({ from: userAccount });
+          showToast("Medicine registered: " + batchId, "success");
+          addLog("Registered: " + name + " | Batch: " + batchId, "success");
+          // Clear form
+          ["medName", "batchId", "mfrName", "expDate"].forEach((id) => {
+            document.getElementById(id).value = "";
+          });
+        } catch (err) {
+          const msg = err.message.includes("already registered")
+            ? "Batch ID already exists!"
+            : err.message.includes("manufacturers")
+            ? "You are not an authorized manufacturer!"
+            : err.message;
+          showToast("Error: " + msg, "error");
+          addLog("Register failed: " + msg, "error");
+        }
+      }
+
+      // ── ADVANCE PHASE ─────────────────────────────────────────
+      async function advancePhase() {
+        if (!contract) return showToast("Connect MetaMask first!", "error");
+        const batchId = document.getElementById("phaseBatchId").value.trim();
+        if (!batchId) return showToast("Enter a Batch ID", "error");
+
+        try {
+          showToast("Advancing phase...", "info");
+          await contract.methods.advancePhase(batchId).send({ from: userAccount });
+          showToast("Phase advanced for: " + batchId, "success");
+          addLog("Phase advanced: " + batchId, "success");
+        } catch (err) {
+          const msg = err.message.includes("not found")
+            ? "Medicine not found on chain"
+            : err.message.includes("final phase")
+            ? "Already at final phase (Distributed)"
+            : err.message.includes("manufacturers")
+            ? "Not authorized as manufacturer"
+            : err.message;
+          showToast("Error: " + msg, "error");
+          addLog("Advance failed: " + msg, "error");
+        }
+      }
+
+      // ── MARK FAILED ───────────────────────────────────────────
+      async function markFailed() {
+        if (!contract) return showToast("Connect MetaMask first!", "error");
+        const batchId = document.getElementById("phaseBatchId").value.trim();
+        if (!batchId) return showToast("Enter a Batch ID", "error");
+
+        if (!confirm("Mark batch " + batchId + " as FAILED? This cannot be undone.")) return;
+
+        try {
+          showToast("Marking as failed...", "info");
+          await contract.methods.markFailed(batchId).send({ from: userAccount });
+          showToast("Batch " + batchId + " marked as FAILED", "success");
+          addLog("FAILED: " + batchId, "error");
+        } catch (err) {
+          showToast("Error: " + err.message, "error");
+          addLog("Mark failed error: " + err.message, "error");
+        }
+      }
+
+      // ── QUICK VERIFY ──────────────────────────────────────────
+      async function quickVerify() {
+        if (!contract) {
+          // Try read-only
+          const w3 = new Web3("http://localhost:7545");
+          const res = await fetch("/contract");
+          const { abi, address } = await res.json();
+          contract = new w3.eth.Contract(abi, address);
+        }
+        const batchId = document.getElementById("quickVerifyId").value.trim();
+        if (!batchId) return;
+
+        try {
+          const r = await contract.methods.verifyMedicine(batchId).call();
+          const [exists, name, bid, mfr, exp, phase, isAuth, block] = r;
+          const resultEl = document.getElementById("quickResult");
+          resultEl.style.display = "block";
+
+          if (!exists) {
+            resultEl.style.color = "var(--red)";
+            resultEl.textContent = "❌ NOT FOUND on blockchain";
+          } else if (!isAuth) {
+            resultEl.style.color = "var(--orange)";
+            resultEl.textContent = "⚠ FAILED | " + name + " | Phase: " + PHASES[parseInt(phase)];
+          } else {
+            resultEl.style.color = "var(--green)";
+            resultEl.textContent = "✅ GENUINE | " + name + " | Phase: " + PHASES[parseInt(phase)] + " | Expiry: " + exp;
+          }
+        } catch (e) {
+          showToast("Verify error: " + e.message, "error");
+        }
+      }
+
+      // ── LOG ───────────────────────────────────────────────────
+      function addLog(msg, type = "info") {
+        const container = document.getElementById("logContainer");
+        const emptyEl = container.querySelector(".empty-log");
+        if (emptyEl) emptyEl.remove();
+
+        const now = new Date();
+        const time = now.toTimeString().slice(0, 8);
+
+        const entry = document.createElement("div");
+        entry.className = "log-entry";
+        entry.innerHTML = `
+          <span class="log-time">${time}</span>
+          <span class="log-msg ${type}">${msg}</span>
+        `;
+        container.prepend(entry);
+      }
+
+      // ── TOAST ─────────────────────────────────────────────────
+      let toastTimeout;
+      function showToast(msg, type = "info") {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = "toast " + type + " show";
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 3500);
+      }
+
+      // MetaMask account change
+      if (window.ethereum) {
+        window.ethereum.on("accountsChanged", (accounts) => {
+          if (accounts.length > 0) {
+            userAccount = accounts[0];
+            document.getElementById("walletAddr").textContent =
+              userAccount.slice(0, 6) + "..." + userAccount.slice(-4);
+            addLog("Account changed: " + userAccount, "info");
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
